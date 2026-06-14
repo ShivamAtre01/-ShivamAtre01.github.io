@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Admin — Shivam Atre</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1756C8;--navy:#0C2340;--red:#DC2626;--green:#059669;--gray:#475569;--mid:#94A3B8;--light:#F1F5F9;--rule:#E2E8F0;--white:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f8faff;color:#0B1120;min-height:100vh}
+
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f8faff,#eef4fe)}
+.login-card{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:40px;width:360px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+.login-logo{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.login-logo span{color:var(--blue)}
+.login-sub{font-size:13px;color:var(--mid);margin-bottom:28px}
+.form-group{margin-bottom:16px}
+label{display:block;font-size:12px;font-weight:600;color:var(--gray);margin-bottom:6px;letter-spacing:.3px}
+input[type=password],input[type=text],textarea,select{width:100%;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;font-size:14px;font-family:'Inter',sans-serif;color:#0B1120;background:#fff;outline:none;transition:.2s}
+input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(23,86,200,.08)}
+textarea{resize:vertical;min-height:80px}
+.btn{width:100%;padding:11px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;font-family:'Inter',sans-serif}
+.btn:hover{background:#1245a8}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:6px;width:auto}
+.btn-danger{background:var(--red)}
+.btn-danger:hover{background:#b91c1c}
+.btn-success{background:var(--green)}
+.btn-success:hover{background:#047857}
+.btn-outline{background:transparent;border:1px solid var(--rule);color:var(--gray)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+.err{color:var(--red);font-size:12px;margin-top:8px;display:none}
+
+/* ADMIN */
+#admin-screen{display:none}
+.admin-nav{background:var(--navy);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between}
+.admin-logo{font-family:'Space Mono',monospace;font-size:14px;color:#fff;font-weight:700}
+.admin-logo span{color:#7BAFD4}
+.admin-nav-right{display:flex;align-items:center;gap:12px}
+.admin-nav-right a{font-size:12px;color:#7BAFD4;font-weight:500;cursor:pointer}
+.admin-nav-right button{padding:6px 14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:6px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif}
+.admin-nav-right button:hover{background:rgba(255,255,255,.2)}
+
+.admin-body{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 58px)}
+.sidebar{background:#fff;border-right:1px solid var(--rule);padding:20px 0}
+.sb-section{font-size:10px;font-weight:700;color:var(--mid);letter-spacing:1.5px;text-transform:uppercase;padding:0 20px;margin:16px 0 6px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:13px;color:var(--gray);cursor:pointer;transition:.15s;font-weight:500}
+.sb-item:hover,.sb-item.active{background:#eef4fe;color:var(--blue)}
+.sb-item .icon{font-size:16px;width:20px;text-align:center}
+
+.admin-main{padding:28px;overflow-y:auto}
+.panel{display:none}.panel.active{display:block}
+.panel-title{font-size:20px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.panel-sub{font-size:13px;color:var(--mid);margin-bottom:24px}
+
+/* Cards */
+.acard{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:20px;margin-bottom:14px}
+.acard-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.acard-title{font-size:14px;font-weight:600;color:var(--navy)}
+.acard-actions{display:flex;gap:8px}
+
+/* Items list */
+.item-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.item-row:last-child{border-bottom:none}
+.item-name{flex:1;color:#0B1120;font-weight:500}
+.item-meta{font-size:11px;color:var(--mid)}
+.item-actions{display:flex;gap:6px}
+.icon-btn{background:none;border:none;cursor:pointer;font-size:14px;padding:4px 6px;border-radius:4px;transition:.15s}
+.icon-btn:hover{background:var(--light)}
+.icon-btn.del:hover{background:#fee2e2;color:var(--red)}
+
+/* Add form */
+.add-form{background:var(--light);border-radius:8px;padding:16px;margin-top:12px;display:none}
+.add-form.open{display:block}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tags-input{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid var(--rule);border-radius:8px;min-height:44px;background:#fff;cursor:text}
+.tag-chip{background:var(--blue);color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;display:flex;align-items:center;gap:4px}
+.tag-chip button{background:none;border:none;color:rgba(255,255,255,.7);cursor:pointer;font-size:12px;padding:0;line-height:1}
+.tag-chip button:hover{color:#fff}
+.tag-input-field{border:none;outline:none;font-size:12px;min-width:80px;flex:1;font-family:'Inter',sans-serif}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;font-weight:500;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none;z-index:999}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* Dashboard stats */
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.dash-stat{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:18px;text-align:center}
+.dash-stat .n{font-size:28px;font-weight:600;color:var(--blue)}
+.dash-stat .l{font-size:12px;color:var(--mid);margin-top:4px}
+
+.preview-link{display:inline-flex;align-items:center;gap:6px;background:#eef4fe;border:1px solid #b5d0f8;color:var(--blue);padding:8px 16px;border-radius:6px;font-size:13px;font-weight:500;margin-bottom:24px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">SA<span>.dev</span></div>
+    <div class="login-sub">Portfolio admin — access restricted</div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="pwd" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')login()">
+    </div>
+    <button class="btn" onclick="login()">Sign in</button>
+    <div class="err" id="err">Incorrect password. Try again.</div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin-screen">
+  <nav class="admin-nav">
+    <div class="admin-logo">SA<span>.dev</span> — Admin</div>
+    <div class="admin-nav-right">
+      <a onclick="openPortfolio()">View site ↗</a>
+      <button onclick="logout()">Sign out</button>
+    </div>
+  </nav>
+  <div class="admin-body">
+    <div class="sidebar">
+      <div class="sb-section">Overview</div>
+      <div class="sb-item active" onclick="showPanel('dashboard')"><span class="icon">📊</span>Dashboard</div>
+      <div class="sb-section">Content</div>
+      <div class="sb-item" onclick="showPanel('projects')"><span class="icon">🚀</span>Projects</div>
+      <div class="sb-item" onclick="showPanel('experience')"><span class="icon">💼</span>Experience</div>
+      <div class="sb-item" onclick="showPanel('skills')"><span class="icon">⚙️</span>Skills</div>
+      <div class="sb-item" onclick="showPanel('certifications')"><span class="icon">🏆</span>Certifications</div>
+      <div class="sb-section">Settings</div>
+      <div class="sb-item" onclick="showPanel('settings')"><span class="icon">🔑</span>Change password</div>
+    </div>
+    <div class="admin-main">
+
+      <!-- DASHBOARD -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="panel-title">Dashboard</div>
+        <div class="panel-sub">Everything on your portfolio at a glance</div>
+        <div class="dash-grid" id="dash-stats"></div>
+        <div onclick="openPortfolio()" class="preview-link">👁 Preview live portfolio ↗</div>
+        <div class="acard">
+          <div class="acard-head"><div class="acard-title">Quick actions</div></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-success" onclick="showPanel('projects');showAddForm('proj')">+ Add project</button>
+            <button class="btn btn-sm" onclick="showPanel('experience');showAddForm('exp')">+ Add experience</button>
+            <button class="btn btn-sm btn-outline" onclick="showPanel('certifications');showAddForm('cert')">+ Add certification</button>
+            <button class="btn btn-sm btn-danger" onclick="if(confirm('Reset all data to defaults?'))resetData()">Reset all data</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECTS -->
+      <div class="panel" id="panel-projects">
+        <div class="panel-title">Projects</div>
+        <div class="panel-sub">Add, edit, or remove portfolio projects</div>
+        <button class="btn btn-sm btn-success" onclick="showAddForm('proj')" style="margin-bottom:16px">+ Add project</button>
+        <div class="add-form" id="add-proj">
+          <div class="form-row" style="margin-bottom:12px">
+            <div class="form-group" style="margin:0"><label>Project title</label><input type="text" id="p-title" placeholder="My DevOps Project"></div>
+            <div class="form-group" style="margin:0"><label>Emoji icon</label><input type="text" id="p-emoji" placeholder="🚀" style="width:80px"></div>
+          </div>
+          <div class="form-group"><label>Description</label><textarea id="p-desc" placeholder="What does this project do?"></textarea></div>
+          <div class="form-group"><label>GitHub URL</label><input type="text" id="p-github" placeholder="https://github.com/..."></div>
+          <div class="form-group">
+            <label>Tech stack (type and press Enter)</label>
+            <div class="tags-input" id="p-tags-wrap" onclick="document.getElementById('p-tag-in').focus()">
+              <input class="tag-input-field" id="p-tag-in" placeholder="Add tag..." onkeydown="addTag(event,'p')">
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-sm btn-success" onclick="saveProject()">Save project</button>
+            <button class="btn btn-sm btn-outline" onclick="hideAddForm('proj')">Cancel</button>
+          </div>
+        </div>
+        <div id="proj-list"></div>
+      </div>
+
+      <!-- EXPERIENCE -->
+      <div class="panel" id="panel-experience">
+        <div class="panel-title">Work Experience</div>
+        <div class="panel-sub">Manage your experience entries</div>
+        <button class="btn btn-sm btn-success" onclick="showAddForm('exp')" style="margin-bottom:16px">+ Add experience</button>
+        <div class="add-form" id="add-exp">
+          <div class="form-row" style="margin-bottom:12px">
+            <div class="form-group" style="margin:0"><label>Job title</label><input type="text" id="e-role" placeholder="DevOps Engineer"></div>
+            <div class="form-group" style="margin:0"><label>Date range</label><input type="text" id="e-date" placeholder="Jan 2025 – Present"></div>
+          </div>
+          <div class="form-group"><label>Company & location</label><input type="text" id="e-co" placeholder="Company · City"></div>
+          <div class="form-group"><label>Bullet points (one per line)</label><textarea id="e-bullets" placeholder="Built CI/CD pipelines&#10;Managed Linux servers&#10;Containerised apps with Docker" style="min-height:120px"></textarea></div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-sm btn-success" onclick="saveExperience()">Save experience</button>
+            <button class="btn btn-sm btn-outline" onclick="hideAddForm('exp')">Cancel</button>
+          </div>
+        </div>
+        <div id="exp-list"></div>
+      </div>
+
+      <!-- SKILLS -->
+      <div class="panel" id="panel-skills">
+        <div class="panel-title">Skills</div>
+        <div class="panel-sub">Manage skill categories and tags</div>
+        <button class="btn btn-sm btn-success" onclick="showAddForm('skill')" style="margin-bottom:16px">+ Add skill category</button>
+        <div class="add-form" id="add-skill">
+          <div class="form-group"><label>Category name</label><input type="text" id="sk-cat" placeholder="e.g. Containers"></div>
+          <div class="form-group">
+            <label>Skills (type and press Enter)</label>
+            <div class="tags-input" id="sk-tags-wrap" onclick="document.getElementById('sk-tag-in').focus()">
+              <input class="tag-input-field" id="sk-tag-in" placeholder="Add skill..." onkeydown="addTag(event,'sk')">
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-sm btn-success" onclick="saveSkill()">Save category</button>
+            <button class="btn btn-sm btn-outline" onclick="hideAddForm('skill')">Cancel</button>
+          </div>
+        </div>
+        <div id="skill-list"></div>
+      </div>
+
+      <!-- CERTIFICATIONS -->
+      <div class="panel" id="panel-certifications">
+        <div class="panel-title">Certifications</div>
+        <div class="panel-sub">Add credentials and achievements</div>
+        <button class="btn btn-sm btn-success" onclick="showAddForm('cert')" style="margin-bottom:16px">+ Add certification</button>
+        <div class="add-form" id="add-cert">
+          <div class="form-row" style="margin-bottom:12px">
+            <div class="form-group" style="margin:0"><label>Certification title</label><input type="text" id="c-title" placeholder="AWS Cloud Practitioner"></div>
+            <div class="form-group" style="margin:0"><label>Emoji</label><input type="text" id="c-emoji" placeholder="☁️" style="width:80px"></div>
+          </div>
+          <div class="form-group"><label>Issued by & year</label><input type="text" id="c-by" placeholder="Amazon Web Services · 2025"></div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-sm btn-success" onclick="saveCert()">Save certification</button>
+            <button class="btn btn-sm btn-outline" onclick="hideAddForm('cert')">Cancel</button>
+          </div>
+        </div>
+        <div id="cert-list"></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="panel" id="panel-settings">
+        <div class="panel-title">Change password</div>
+        <div class="panel-sub">Update your admin password</div>
+        <div class="acard" style="max-width:400px">
+          <div class="form-group"><label>Current password</label><input type="password" id="cur-pwd"></div>
+          <div class="form-group"><label>New password</label><input type="password" id="new-pwd"></div>
+          <div class="form-group"><label>Confirm new password</label><input type="password" id="con-pwd"></div>
+          <button class="btn" onclick="changePwd()">Update password</button>
+          <div class="err" id="pwd-err" style="display:none"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── AUTH ──────────────────────────────────────────────────
+const PWD_KEY='sa_admin_pwd';
+const DATA_KEY='portfolio_data';
+const DEFAULT_PWD='Shivam@2026';
+
+function getStoredPwd(){return localStorage.getItem(PWD_KEY)||DEFAULT_PWD}
+
+function login(){
+  const v=document.getElementById('pwd').value;
+  if(v===getStoredPwd()){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('admin-screen').style.display='block';
+    document.getElementById('err').style.display='none';
+    renderAll();
+  } else {
+    document.getElementById('err').style.display='block';
+    document.getElementById('pwd').value='';
+  }
+}
+
+function logout(){
+  document.getElementById('admin-screen').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('pwd').value='';
+}
+
+function changePwd(){
+  const cur=document.getElementById('cur-pwd').value;
+  const nw=document.getElementById('new-pwd').value;
+  const cn=document.getElementById('con-pwd').value;
+  const err=document.getElementById('pwd-err');
+  if(cur!==getStoredPwd()){err.textContent='Current password incorrect';err.style.display='block';return}
+  if(nw!==cn){err.textContent='New passwords do not match';err.style.display='block';return}
+  if(nw.length<6){err.textContent='Password must be at least 6 characters';err.style.display='block';return}
+  localStorage.setItem(PWD_KEY,nw);
+  err.style.display='none';
+  toast('Password updated successfully');
+  ['cur-pwd','new-pwd','con-pwd'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ── DATA ─────────────────────────────────────────────────
+const DEFAULT={
+  skills:[
+    {cat:"CI / CD",tags:["Jenkins","Azure DevOps","GitHub Actions","GitOps","Pipeline Automation"]},
+    {cat:"Cloud",tags:["Microsoft Azure","AWS EC2","AWS S3","AWS IAM","AWS VPC","CloudWatch"]},
+    {cat:"Containers",tags:["Docker","Docker Compose","Docker Hub","Image Versioning","Container Networking"]},
+    {cat:"Monitoring",tags:["Grafana","Alerting","Incident Management","MTTR","Runbooks","Log Analysis"]},
+    {cat:"Operating Systems",tags:["Linux Ubuntu","Linux CentOS","Bash Scripting","Cron Jobs","SSH"]},
+    {cat:"Programming",tags:["Python","Bash","YAML","JSON","REST APIs"]},
+    {cat:"Machine Learning",tags:["TensorFlow","OpenCV","YOLOv8","ResNet-18","Flask","LSTM"]},
+    {cat:"Databases",tags:["MySQL","PostgreSQL","SQLite","Snowflake"]},
+  ],
+  experience:[
+    {date:"Nov 2025 – Present",role:"Apprentice Engineer — SRE / Cloud Operations",company:"Sapience Analytics · Pune",bullets:["Build and maintain CI/CD pipelines on Jenkins and Azure DevOps","Manage Linux production servers and own incident triage","Containerise services with Docker across environments","Build Grafana dashboards for real-time infra monitoring","Automate operations with Python and Bash scripts","Author post-incident RCAs and maintain runbooks"]},
+    {date:"Jul 2023 – Sep 2023",role:"Research Intern — Computer Vision",company:"Wadia College of Engineering · Pune",bullets:["Built CNN gesture recognition system with Python + OpenCV","Created and labelled custom training dataset","Improved accuracy via data augmentation and tuning"]},
+  ],
+  projects:[
+    {emoji:"🚀",title:"CI/CD Pipeline: GitHub → Jenkins → Docker → EC2",desc:"Full end-to-end automated deployment pipeline. Code push triggers Jenkins build, Docker image is built and pushed to Docker Hub, then deployed on AWS EC2.",stack:["Jenkins","Docker","GitHub","AWS EC2","Docker Hub"],github:"https://github.com/ShivamAtre01"},
+    {emoji:"🌐",title:"Two-Tier Flask + MySQL App on Docker",desc:"Flask web app connected to MySQL via Docker networking, deployed on AWS EC2 with environment variable injection.",stack:["Flask","MySQL","Docker","Docker Compose","AWS EC2"],github:"https://github.com/ShivamAtre01"},
+    {emoji:"📈",title:"Agricultural Price Prediction Web App",desc:"Flask app with LSTM + ARIMA ML models for crop price forecasting with daily, weekly, and monthly predictions.",stack:["Flask","Python","LSTM","ARIMA","Bootstrap"],github:"https://github.com/ShivamAtre01"},
+    {emoji:"👁️",title:"Real-Time Emotion Detection System",desc:"Dual-model pipeline: YOLOv8 face detection + ResNet-18 emotion classification on live webcam feed.",stack:["Python","OpenCV","YOLOv8","ResNet-18","TensorFlow"],github:"https://github.com/ShivamAtre01"},
+    {emoji:"🐦",title:"Microblogging Platform (Django)",desc:"Full-stack Twitter-like platform with user auth, media uploads, admin panel, and notifications.",stack:["Django","SQLite","Python","Bootstrap"],github:"https://github.com/ShivamAtre01"},
+  ],
+  certs:[
+    {emoji:"🤖",title:"AI & Azure Certification",by:"Infosys Springboard · 2024",bg:"#eef4fe"},
+    {emoji:"📊",title:"Data Science Certification",by:"5 Minutes Engineering · 2024",bg:"#f0fdf4"},
+    {emoji:"🗄️",title:"SQL Certification",by:"HackerRank · 2024",bg:"#fff7ed"},
+    {emoji:"🏐",title:"Captain — Volleyball Team",by:"Zonal Tournaments · Wadia College",bg:"#fdf4ff"},
+  ]
+};
+
+function getData(){try{const s=localStorage.getItem(DATA_KEY);return s?JSON.parse(s):JSON.parse(JSON.stringify(DEFAULT))}catch(e){return JSON.parse(JSON.stringify(DEFAULT))}}
+function saveData(d){localStorage.setItem(DATA_KEY,JSON.stringify(d));renderAll();toast('Saved! Changes live on portfolio.');}
+function resetData(){localStorage.removeItem(DATA_KEY);renderAll();toast('Data reset to defaults.')}
+
+// ── PANEL NAV ────────────────────────────────────────────
+function showPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  event.currentTarget&&event.currentTarget.classList.add('active');
+}
+
+// ── ADD FORMS ────────────────────────────────────────────
+function showAddForm(t){document.getElementById('add-'+t).classList.add('open')}
+function hideAddForm(t){document.getElementById('add-'+t).classList.remove('open')}
+
+// Tag inputs
+const tagBuffers={p:[],sk:[]};
+function addTag(e,prefix){
+  if(e.key==='Enter'||e.key===','){
+    e.preventDefault();
+    const inp=document.getElementById(prefix+'-tag-in');
+    const val=inp.value.trim().replace(/,$/,'');
+    if(!val)return;
+    tagBuffers[prefix].push(val);
+    inp.value='';
+    renderTagChips(prefix);
+  }
+}
+function renderTagChips(prefix){
+  const wrap=document.getElementById(prefix+'-tags-wrap');
+  const inp=document.getElementById(prefix+'-tag-in');
+  wrap.innerHTML='';
+  tagBuffers[prefix].forEach((t,i)=>{
+    const chip=document.createElement('div');
+    chip.className='tag-chip';
+    chip.innerHTML=`${t}<button onclick="removeTag('${prefix}',${i})">×</button>`;
+    wrap.appendChild(chip);
+  });
+  wrap.appendChild(inp);
+  inp.focus();
+}
+function removeTag(prefix,i){tagBuffers[prefix].splice(i,1);renderTagChips(prefix)}
+
+// ── SAVE HANDLERS ────────────────────────────────────────
+function saveProject(){
+  const title=document.getElementById('p-title').value.trim();
+  const desc=document.getElementById('p-desc').value.trim();
+  if(!title||!desc){toast('Title and description required');return}
+  const D=getData();
+  D.projects.push({
+    emoji:document.getElementById('p-emoji').value||'🚀',
+    title,desc,
+    stack:[...tagBuffers.p],
+    github:document.getElementById('p-github').value||'https://github.com/ShivamAtre01'
+  });
+  tagBuffers.p=[];
+  ['p-title','p-desc','p-github','p-emoji'].forEach(id=>document.getElementById(id).value='');
+  renderTagChips('p');
+  hideAddForm('proj');
+  saveData(D);
+}
+
+function saveExperience(){
+  const role=document.getElementById('e-role').value.trim();
+  const date=document.getElementById('e-date').value.trim();
+  const co=document.getElementById('e-co').value.trim();
+  const bullets=document.getElementById('e-bullets').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!role||!date){toast('Role and date required');return}
+  const D=getData();
+  D.experience.unshift({date,role,company:co,bullets});
+  ['e-role','e-date','e-co','e-bullets'].forEach(id=>document.getElementById(id).value='');
+  hideAddForm('exp');
+  saveData(D);
+}
+
+function saveSkill(){
+  const cat=document.getElementById('sk-cat').value.trim();
+  if(!cat){toast('Category name required');return}
+  const D=getData();
+  D.skills.push({cat,tags:[...tagBuffers.sk]});
+  tagBuffers.sk=[];
+  document.getElementById('sk-cat').value='';
+  renderTagChips('sk');
+  hideAddForm('skill');
+  saveData(D);
+}
+
+function saveCert(){
+  const title=document.getElementById('c-title').value.trim();
+  const by=document.getElementById('c-by').value.trim();
+  if(!title){toast('Title required');return}
+  const D=getData();
+  const bgs=['#eef4fe','#f0fdf4','#fff7ed','#fdf4ff','#fef2f2'];
+  D.certs.push({emoji:document.getElementById('c-emoji').value||'🏆',title,by,bg:bgs[D.certs.length%bgs.length]});
+  ['c-title','c-by','c-emoji'].forEach(id=>document.getElementById(id).value='');
+  hideAddForm('cert');
+  saveData(D);
+}
+
+// ── DELETE ────────────────────────────────────────────────
+function delProject(i){if(!confirm('Delete this project?'))return;const D=getData();D.projects.splice(i,1);saveData(D)}
+function delExp(i){if(!confirm('Delete this experience?'))return;const D=getData();D.experience.splice(i,1);saveData(D)}
+function delSkill(i){if(!confirm('Delete this skill category?'))return;const D=getData();D.skills.splice(i,1);saveData(D)}
+function delCert(i){if(!confirm('Delete this certification?'))return;const D=getData();D.certs.splice(i,1);saveData(D)}
+
+// ── RENDER ────────────────────────────────────────────────
+function renderAll(){
+  const D=getData();
+
+  // Dashboard stats
+  const ds=document.getElementById('dash-stats');
+  if(ds) ds.innerHTML=`
+    <div class="dash-stat"><div class="n">${D.projects.length}</div><div class="l">Projects</div></div>
+    <div class="dash-stat"><div class="n">${D.experience.length}</div><div class="l">Experience</div></div>
+    <div class="dash-stat"><div class="n">${D.skills.length}</div><div class="l">Skill categories</div></div>
+    <div class="dash-stat"><div class="n">${D.certs.length}</div><div class="l">Certifications</div></div>`;
+
+  // Projects list
+  const pl=document.getElementById('proj-list');
+  if(pl) pl.innerHTML=D.projects.map((p,i)=>`
+    <div class="acard">
+      <div class="acard-head">
+        <div class="acard-title">${p.emoji} ${p.title}</div>
+        <div class="acard-actions">
+          <button class="icon-btn del" onclick="delProject(${i})" title="Delete">🗑</button>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--mid);margin-bottom:8px">${p.desc.substring(0,100)}...</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px">${p.stack.map(s=>`<span style="font-size:11px;padding:2px 7px;border-radius:4px;background:var(--light);color:var(--gray)">${s}</span>`).join('')}</div>
+    </div>`).join('');
+
+  // Experience list
+  const el=document.getElementById('exp-list');
+  if(el) el.innerHTML=D.experience.map((e,i)=>`
+    <div class="acard">
+      <div class="acard-head">
+        <div>
+          <div class="acard-title">${e.role}</div>
+          <div style="font-size:12px;color:var(--mid);margin-top:2px">${e.company} · ${e.date}</div>
+        </div>
+        <button class="icon-btn del" onclick="delExp(${i})">🗑</button>
+      </div>
+      <ul style="padding-left:16px;font-size:12px;color:var(--gray)">${e.bullets.map(b=>`<li style="margin-bottom:3px">${b}</li>`).join('')}</ul>
+    </div>`).join('');
+
+  // Skills list
+  const sl=document.getElementById('skill-list');
+  if(sl) sl.innerHTML=D.skills.map((s,i)=>`
+    <div class="acard">
+      <div class="acard-head">
+        <div class="acard-title">${s.cat}</div>
+        <button class="icon-btn del" onclick="delSkill(${i})">🗑</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px">${s.tags.map(t=>`<span style="font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(23,86,200,.08);color:var(--blue)">${t}</span>`).join('')}</div>
+    </div>`).join('');
+
+  // Certs list
+  const cl=document.getElementById('cert-list');
+  if(cl) cl.innerHTML=D.certs.map((c,i)=>`
+    <div class="acard">
+      <div class="acard-head">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="font-size:24px">${c.emoji}</div>
+          <div>
+            <div class="acard-title">${c.title}</div>
+            <div style="font-size:12px;color:var(--mid)">${c.by}</div>
+          </div>
+        </div>
+        <button class="icon-btn del" onclick="delCert(${i})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function openPortfolio(){
+  window.open('index.html','_blank');
+}
+
+document.getElementById('pwd').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+</script>
+</body>
+</html>
